@@ -6,6 +6,7 @@ import { Divider } from "./Divider";
 import { DEFAULT_BOARD_FRACTION } from "./split";
 import { boardForStorage, loadJSON, saveJSON } from "./storage";
 import { KEYS, useInterviewer, type BoardSnapshot } from "./useInterviewer";
+import { useTimer } from "./useTimer";
 
 const SPLIT_KEY = "sdmi.split";
 type Stored = { id: string; type: string; isDeleted?: boolean; fileId?: string | null };
@@ -93,7 +94,8 @@ export function App() {
     };
   }, [api]);
 
-  const iv = useInterviewer(getBoard);
+  const timer = useTimer();
+  const iv = useInterviewer(getBoard, timer.note);
 
   const setSplit = (f: number) => {
     setBoardFraction(f);
@@ -102,6 +104,7 @@ export function App() {
 
   const reset = () => {
     iv.reset();
+    timer.reset();
     if (saveTimer.current) clearTimeout(saveTimer.current);
     pending.current = null;
     setBoardNotice(null);
@@ -116,7 +119,7 @@ export function App() {
           streaming={iv.streaming}
           status={iv.status}
           notice={iv.notice ?? boardNotice}
-          started={iv.started}
+          timer={timer}
           onSend={iv.send}
           onGrade={iv.grade}
           onStop={iv.stop}

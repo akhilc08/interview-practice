@@ -23,7 +23,7 @@ afterEach(() => {
 
 async function setup(sample: ReturnType<typeof fakeSample>, snap: BoardSnapshot = board()) {
   (window as { claude?: unknown }).claude = { use: async () => sample };
-  const hook = renderHook(() => useInterviewer(() => snap));
+  const hook = renderHook(() => useInterviewer(() => snap, () => "7 of 30 min used, paused"));
   await waitFor(() => expect(hook.result.current.status).toBe("ready"));
   return hook;
 }
@@ -80,5 +80,14 @@ describe("useInterviewer", () => {
     act(() => result.current.send("second"));
     await waitFor(() => expect(sample).toHaveBeenCalledTimes(2));
     expect((sample.mock.calls[1][1] as Opts).images).toBeUndefined();
+  });
+
+  it("tells the interviewer where the user's timer is", async () => {
+    const sample = fakeSample(async () => ({ text: "ok", truncated: false }));
+    const { result } = await setup(sample);
+    act(() => result.current.send("hello"));
+    await waitFor(() => expect(sample).toHaveBeenCalled());
+    const turns = sample.mock.calls[0][0] as { content: string }[];
+    expect(turns[turns.length - 1].content).toContain("[Clock: 7 of 30 min used, paused]");
   });
 });

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { parseMarkdown, formatClock, type Span } from "./format";
+import { parseMarkdown, type Span } from "./format";
+import { Clock } from "./Clock";
+import type { useTimer } from "./useTimer";
 import type { ChatMessage, Status } from "./useInterviewer";
-
-const INTERVIEW_MS = 45 * 60 * 1000;
 
 function Spans({ spans }: { spans: Span[] }) {
   return <>{spans.map((s, i) => (s.bold ? <strong key={i}>{s.text}</strong> : <span key={i}>{s.text}</span>))}</>;
@@ -22,28 +22,12 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-function Clock({ started }: { started: number | null }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    if (started == null) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [started]);
-  const remaining = started == null ? INTERVIEW_MS : INTERVIEW_MS - (now - started);
-  const cls = remaining < 0 ? "clock over" : remaining < 5 * 60 * 1000 ? "clock low" : "clock";
-  return (
-    <span className={cls} title={started == null ? "Starts with your first message" : "Time left in the 45-minute interview"}>
-      {formatClock(remaining)}
-    </span>
-  );
-}
-
 type Props = {
   messages: ChatMessage[];
   streaming: string | null;
   status: Status;
   notice: string | null;
-  started: number | null;
+  timer: ReturnType<typeof useTimer>;
   onSend: (text: string) => void;
   onGrade: () => void;
   onStop: () => void;
@@ -82,7 +66,7 @@ export function ChatPanel(p: Props) {
           <span className={`dot ${p.status}`} aria-hidden="true" />
           <h1>Interviewer</h1>
         </div>
-        <Clock started={p.started} />
+        <Clock left={p.timer.left} running={p.timer.running} onToggle={p.timer.toggle} onSet={p.timer.set} onReset={p.timer.reset} />
         <button
           type="button"
           className={confirmReset ? "ghost danger" : "ghost"}

@@ -5,16 +5,16 @@ const bytes = (turns: Turn[]) => turns.reduce((n, t) => n + new TextEncoder().en
 
 describe("buildTurns", () => {
   it("starts with the interviewer rules", () => {
-    const turns = buildTurns([], "hi", "(board is empty)", 0);
+    const turns = buildTurns([], "hi", "(board is empty)", "timer not started (45 min set)");
     expect(turns[0]).toEqual({ role: "user", content: INTERVIEWER_RULES });
   });
 
-  it("ends with a user turn carrying the board summary, elapsed time and message", () => {
-    const turns = buildTurns([{ role: "assistant", content: "Which system?" }], "URL shortener", '- [rectangle] "DB"', 12);
+  it("ends with a user turn carrying the board summary, clock and message", () => {
+    const turns = buildTurns([{ role: "assistant", content: "Which system?" }], "URL shortener", '- [rectangle] "DB"', "12 of 45 min used, running");
     const last = turns[turns.length - 1];
     expect(last.role).toBe("user");
     expect(last.content).toContain('- [rectangle] "DB"');
-    expect(last.content).toContain("Elapsed: 12 min");
+    expect(last.content).toContain("[Clock: 12 of 45 min used, running]");
     expect(last.content).toContain("URL shortener");
   });
 
@@ -24,7 +24,7 @@ describe("buildTurns", () => {
       { role: "user", content: "U1" },
       { role: "assistant", content: "A2" },
     ];
-    const turns = buildTurns(history, "U2", "(board is empty)", 3);
+    const turns = buildTurns(history, "U2", "(board is empty)", "3 of 45 min used, running");
     expect(turns.map((t) => t.content).slice(1, 4)).toEqual(["A1", "U1", "A2"]);
   });
 
@@ -35,7 +35,7 @@ describe("buildTurns", () => {
       history.push({ role: "user", content: "u".repeat(400) });
     }
     const budget = new TextEncoder().encode(INTERVIEWER_RULES).length + 3000;
-    const turns = buildTurns(history, "next", "(board is empty)", 5, budget);
+    const turns = buildTurns(history, "next", "(board is empty)", "5 of 45 min used, running", budget);
     expect(bytes(turns)).toBeLessThanOrEqual(budget);
     expect(turns[0].content).toBe(INTERVIEWER_RULES);
     expect(turns[0].role).toBe("user");

@@ -13,14 +13,14 @@ export const GREETING: ChatMessage = {
   content: 'Hi, I\'ll be your interviewer today. Which system would you like to design? Say "surprise me" and I\'ll pick one.',
 };
 
-export const KEYS = { chat: "sdmi.chat", started: "sdmi.started", board: "sdmi.board", files: "sdmi.files" };
+export const KEYS = { chat: "sdmi.chat", board: "sdmi.board", files: "sdmi.files" };
 
 export type BoardSnapshot = { elements: readonly ExcalidrawElementLike[]; image: () => Promise<Blob | null> };
 export type Status = "connecting" | "ready" | "thinking" | "unavailable";
 
-export function useInterviewer(getBoard: () => BoardSnapshot | null) {
+/** `getClock` returns a one-line description of the user's timer for the interviewer. */
+export function useInterviewer(getBoard: () => BoardSnapshot | null, getClock: () => string) {
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadJSON(KEYS.chat, [GREETING]));
-  const [started, setStarted] = useState<number | null>(() => loadJSON<number | null>(KEYS.started, null));
   const [streaming, setStreaming] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("connecting");
   const [notice, setNotice] = useState<string | null>(null);
@@ -70,16 +70,10 @@ export function useInterviewer(getBoard: () => BoardSnapshot | null) {
       const board = getBoard();
       const elements = board?.elements ?? [];
       const summary = summarizeBoard(elements);
-      const now = Date.now();
-      const start = started ?? now;
-      if (started == null) {
-        setStarted(now);
-        saveJSON(KEYS.started, now);
-      }
-      const elapsed = Math.round((now - start) / 60000);
+      const clock = getClock();
       const history: Turn[] = messages.map((m) => ({ role: m.role, content: m.sent ?? m.content }));
-      const turns = buildTurns(history, userText, summary, elapsed);
-      const userMsg: ChatMessage = { ...shown, sent: boardMessage(userText, summary, elapsed) };
+      const turns = buildTurns(history, userText, summary, clock);
+      const userMsg: ChatMessage = { ...shown, sent: boardMessage(userText, summary, clock) };
       setMessages((prev) => [...prev, userMsg]);
       setStatus("thinking");
       setNotice(null);
@@ -132,7 +126,7 @@ export function useInterviewer(getBoard: () => BoardSnapshot | null) {
         finish();
       }
     },
-    [getBoard, messages, started, status],
+    [getBoard, getClock, messages, status],
   );
 
   const send = useCallback((text: string) => {
@@ -152,13 +146,12 @@ export function useInterviewer(getBoard: () => BoardSnapshot | null) {
     sessionRef.current += 1;
     ctlRef.current?.abort();
     ctlRef.current = null;
-    removeKeys([KEYS.chat, KEYS.started, KEYS.board, KEYS.files]);
+    removeKeys([KEYS.chat, KEYS.board, KEYS.files, "sdmi.started"]);
     setMessages([GREETING]);
-    setStarted(null);
     setNotice(null);
     setStreaming(null);
     setStatus((s) => (s === "thinking" ? "ready" : s));
   }, []);
 
-  return { messages, streaming, status, notice, started, send, grade, stop, reset };
+  return { messages, streaming, status, notice, send, grade, stop, reset };
 }

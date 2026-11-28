@@ -61,9 +61,26 @@ body.resizing .board-pane { pointer-events: none; }
 @keyframes pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .dot.thinking { animation: none; } }
 
+.chat-head { flex-wrap: wrap; row-gap: 8px; }
+.timer { display: flex; align-items: center; gap: 2px; }
 .clock { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); }
 .clock.low { color: var(--warn); }
 .clock.over { color: var(--bad); }
+button.time { border-color: transparent; padding: 4px 6px; min-width: 7ch; text-align: right; }
+button.time:hover { border-color: var(--line); color: var(--ink); }
+.clock.low.time:hover { color: var(--warn); }
+.clock.over.time:hover { color: var(--bad); }
+input.time-edit {
+  width: 7ch; padding: 3px 5px; text-align: right; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--marker); border-radius: 6px;
+}
+input.time-edit:focus-visible { outline: 2px solid var(--marker); outline-offset: 1px; }
+input.time-edit.invalid { border-color: var(--bad); outline-color: var(--bad); }
+button.icon {
+  display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
+  border-color: transparent; color: var(--muted);
+}
+button.icon:hover { border-color: var(--line); color: var(--ink); }
 
 button {
   font: inherit; font-size: 13px; border-radius: 6px; padding: 6px 12px; cursor: pointer;
