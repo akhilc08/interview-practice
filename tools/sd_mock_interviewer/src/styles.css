@@ -52,7 +52,7 @@ body.resizing .board-pane { pointer-events: none; }
   display: flex; align-items: center; gap: 10px; padding: 12px 14px;
   border-bottom: 1px solid var(--line);
 }
-.who { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.who { display: flex; align-items: center; gap: 8px; flex: 1 0 auto; white-space: nowrap; }
 .chat-head h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: .01em; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
 .dot.ready { background: var(--ok); }
@@ -66,7 +66,7 @@ body.resizing .board-pane { pointer-events: none; }
 .clock { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--muted); }
 .clock.low { color: var(--warn); }
 .clock.over { color: var(--bad); }
-button.time { border-color: transparent; padding: 4px 6px; min-width: 7ch; text-align: right; }
+button.time { border-color: transparent; padding: 4px 6px; min-width: 6ch; text-align: right; }
 button.time:hover { border-color: var(--line); color: var(--ink); }
 .clock.low.time:hover { color: var(--warn); }
 .clock.over.time:hover { color: var(--bad); }
