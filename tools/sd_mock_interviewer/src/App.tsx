@@ -4,10 +4,11 @@ import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { ChatPanel } from "./ChatPanel";
 import { Divider } from "./Divider";
 import { DEFAULT_BOARD_FRACTION } from "./split";
-import { loadJSON, saveJSON } from "./storage";
+import { boardForStorage, loadJSON, saveJSON } from "./storage";
 import { KEYS, useInterviewer, type BoardSnapshot } from "./useInterviewer";
 
 const SPLIT_KEY = "sdmi.split";
+type Stored = { id: string; type: string; isDeleted?: boolean; fileId?: string | null };
 
 function useDarkMode() {
   const get = () => {
@@ -38,12 +39,40 @@ export function App() {
   });
   const rowRef = useRef<HTMLDivElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pending = useRef<{ elements: readonly Stored[]; files: Record<string, unknown> } | null>(null);
+  const [boardKey, setBoardKey] = useState(0);
+  const [boardNotice, setBoardNotice] = useState<string | null>(null);
   const dark = useDarkMode();
 
   const initialData = useMemo(() => {
     const saved = loadJSON<{ elements?: unknown[]; files?: Record<string, unknown> } | null>(KEYS.board, null);
-    return saved?.elements ? { elements: saved.elements, files: saved.files ?? {}, scrollToContent: true } : null;
+    if (!saved || !Array.isArray(saved.elements)) return null;
+    const files = saved.files ?? loadJSON<Record<string, unknown>>(KEYS.files, {});
+    return { elements: saved.elements, files, scrollToContent: true };
+  }, [boardKey]);
+
+  const flush = useCallback(() => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = null;
+    const p = pending.current;
+    if (!p) return;
+    pending.current = null;
+    const { elements, files } = boardForStorage(p.elements, p.files);
+    const okElements = saveJSON(KEYS.board, { elements });
+    const okFiles = saveJSON(KEYS.files, files);
+    setBoardNotice(
+      okElements && okFiles
+        ? null
+        : okElements
+          ? "Images on the board are too big to save in this browser. They won't survive a reload."
+          : "The board is too big to save in this browser, so it won't survive a reload.",
+    );
   }, []);
+
+  useEffect(() => {
+    window.addEventListener("pagehide", flush);
+    return () => window.removeEventListener("pagehide", flush);
+  }, [flush]);
 
   const getBoard = useCallback((): BoardSnapshot | null => {
     if (!api) return null;
@@ -73,7 +102,10 @@ export function App() {
 
   const reset = () => {
     iv.reset();
-    api?.resetScene();
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    pending.current = null;
+    setBoardNotice(null);
+    setBoardKey((k) => k + 1); // remount: also drops Excalidraw's in-memory image files
   };
 
   return (
@@ -83,7 +115,7 @@ export function App() {
           messages={iv.messages}
           streaming={iv.streaming}
           status={iv.status}
-          notice={iv.notice}
+          notice={iv.notice ?? boardNotice}
           started={iv.started}
           onSend={iv.send}
           onGrade={iv.grade}
@@ -94,15 +126,15 @@ export function App() {
       <Divider boardFraction={boardFraction} onChange={setSplit} containerRef={rowRef} />
       <div className="board-pane">
         <Excalidraw
+          key={boardKey}
           excalidrawAPI={setApi}
           initialData={initialData as never}
           theme={dark ? "dark" : "light"}
           UIOptions={{ canvasActions: { loadScene: false, saveToActiveFile: false, export: false } }}
           onChange={(elements, _appState, files) => {
+            pending.current = { elements, files };
             if (saveTimer.current) clearTimeout(saveTimer.current);
-            saveTimer.current = setTimeout(() => {
-              saveJSON(KEYS.board, { elements: elements.filter((e) => !e.isDeleted), files });
-            }, 800);
+            saveTimer.current = setTimeout(flush, 800);
           }}
         />
       </div>

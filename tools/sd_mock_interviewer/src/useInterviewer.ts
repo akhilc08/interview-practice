@@ -13,7 +13,7 @@ export const GREETING: ChatMessage = {
   content: 'Hi, I\'ll be your interviewer today. Which system would you like to design? Say "surprise me" and I\'ll pick one.',
 };
 
-export const KEYS = { chat: "sdmi.chat", started: "sdmi.started", board: "sdmi.board" };
+export const KEYS = { chat: "sdmi.chat", started: "sdmi.started", board: "sdmi.board", files: "sdmi.files" };
 
 export type BoardSnapshot = { elements: readonly ExcalidrawElementLike[]; image: () => Promise<Blob | null> };
 export type Status = "connecting" | "ready" | "thinking" | "unavailable";
@@ -27,6 +27,7 @@ export function useInterviewer(getBoard: () => BoardSnapshot | null) {
   const sampleRef = useRef<SampleFn | null>(null);
   const imagesOk = useRef(false);
   const ctlRef = useRef<AbortController | null>(null);
+  const sessionRef = useRef(0);
 
   useEffect(() => {
     let alive = true;
@@ -53,12 +54,19 @@ export function useInterviewer(getBoard: () => BoardSnapshot | null) {
     };
   }, []);
 
-  useEffect(() => saveJSON(KEYS.chat, messages), [messages]);
+  useEffect(() => {
+    saveJSON(KEYS.chat, messages);
+  }, [messages]);
 
   const ask = useCallback(
     async (shown: ChatMessage, userText: string, opts: { grading?: boolean } = {}) => {
       const sample = sampleRef.current;
       if (!sample || status === "thinking") return;
+      const session = sessionRef.current;
+      const ctl = new AbortController();
+      ctlRef.current = ctl;
+      const current = () => sessionRef.current === session;
+
       const board = getBoard();
       const elements = board?.elements ?? [];
       const summary = summarizeBoard(elements);
@@ -77,20 +85,32 @@ export function useInterviewer(getBoard: () => BoardSnapshot | null) {
       setNotice(null);
       setStreaming("");
 
+      const finish = () => {
+        if (ctlRef.current === ctl) ctlRef.current = null;
+        if (!current()) return;
+        setStreaming(null);
+        setStatus((s) => (s === "thinking" ? "ready" : s));
+      };
+
       let image: Blob | null = null;
       if (imagesOk.current && board) {
         image = await board.image().catch(() => null);
       }
-      const ctl = new AbortController();
-      ctlRef.current = ctl;
+      if (ctl.signal.aborted) {
+        finish();
+        return;
+      }
       try {
         const { text, truncated } = await sample(turns, {
           cache: false,
           signal: ctl.signal,
           modelTier: opts.grading ? "complex" : "default",
           ...(image ? { images: [image] } : {}),
-          onText: ({ text }: { text: string }) => setStreaming(text),
+          onText: ({ text }: { text: string }) => {
+            if (current()) setStreaming(text);
+          },
         });
+        if (!current()) return;
         setMessages((prev) => [
           ...prev,
           { role: "assistant", content: text, kind: opts.grading ? "scorecard" : undefined },
@@ -101,19 +121,16 @@ export function useInterviewer(getBoard: () => BoardSnapshot | null) {
         }
       } catch (e) {
         const err = e as { code?: string; text?: string };
+        if (err.code === "images_unavailable") imagesOk.current = false;
+        if (!current()) return;
         const partial = err.code === "refused" ? "" : err.text ?? "";
         if (partial.trim()) setMessages((prev) => [...prev, { role: "assistant", content: partial }]);
         const copy = errorCopy(err.code ?? "upstream_error");
-        if (copy) setNotice(copy);
-        if (err.code === "not_granted" || err.code === "sampling_disabled") {
-          setStatus("unavailable");
-          return;
-        }
+        if (copy) setNotice(err.code === "images_unavailable" ? `${copy} Send your message again.` : copy);
+        if (err.code === "not_granted" || err.code === "sampling_disabled") setStatus("unavailable");
       } finally {
-        setStreaming(null);
-        ctlRef.current = null;
+        finish();
       }
-      setStatus((s) => (s === "thinking" ? "ready" : s));
     },
     [getBoard, messages, started, status],
   );
@@ -132,11 +149,15 @@ export function useInterviewer(getBoard: () => BoardSnapshot | null) {
   const stop = useCallback(() => ctlRef.current?.abort(), []);
 
   const reset = useCallback(() => {
+    sessionRef.current += 1;
     ctlRef.current?.abort();
-    removeKeys([KEYS.chat, KEYS.started, KEYS.board]);
+    ctlRef.current = null;
+    removeKeys([KEYS.chat, KEYS.started, KEYS.board, KEYS.files]);
     setMessages([GREETING]);
     setStarted(null);
     setNotice(null);
+    setStreaming(null);
+    setStatus((s) => (s === "thinking" ? "ready" : s));
   }, []);
 
   return { messages, streaming, status, notice, started, send, grade, stop, reset };

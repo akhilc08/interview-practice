@@ -1,3 +1,4 @@
+import "./assetPath";
 import { createRoot } from "react-dom/client";
 import "@excalidraw/excalidraw/index.css";
 import "./styles.css";
