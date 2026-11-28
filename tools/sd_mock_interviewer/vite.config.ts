@@ -12,9 +12,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         entryFileNames: "app.js",
-        chunkFileNames: "chunk-[name].js",
+        chunkFileNames: "chunks/[name]-[hash].js",
         assetFileNames: (info) => (info.names?.[0]?.endsWith(".css") ? "app.css" : "assets/[name][extname]"),
-        inlineDynamicImports: true,
       },
     },
   },
