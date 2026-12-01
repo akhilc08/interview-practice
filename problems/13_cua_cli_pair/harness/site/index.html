@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tiny Todo</title>
+<style>
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; background: #fafafa; }
+  section { padding: 24px 40px; }
+  input { font-size: 18px; padding: 8px; margin: 6px 0; width: 280px; display: block; }
+  button { font-size: 18px; padding: 8px 16px; cursor: pointer; }
+  #corner { position: absolute; right: 30px; top: 720px; }
+  #drag { position: absolute; left: 100px; top: 560px; width: 60px; height: 60px;
+          background: #4a7; color: #fff; text-align: center; line-height: 60px; user-select: none; }
+  #spacer { height: 3000px; }
+  li { font-size: 18px; margin: 4px 0; }
+</style>
+</head>
+<body>
+<section id="login">
+  <h1>Tiny Todo</h1>
+  <input id="username" placeholder="Username" autocomplete="off">
+  <input id="password" type="password" placeholder="Password">
+  <button id="signin">Sign in</button>
+  <p id="login-error"></p>
+</section>
+
+<section id="app" hidden>
+  <h2 id="welcome"></h2>
+  <input id="new-todo" placeholder="What needs doing?" autocomplete="off">
+  <button id="add">Add</button>
+  <ul id="todos"></ul>
+</section>
+
+<button id="corner">Corner</button>
+<div id="drag">drag</div>
+<div id="spacer"></div>
+<button id="bottom">Bottom</button>
+
+<script>
+  window.__events = [];
+  const log = (type, extra) => window.__events.push(Object.assign({ type }, extra));
+  const mods = (e) => ({ ctrl: e.ctrlKey, shift: e.shiftKey, alt: e.altKey, meta: e.metaKey });
+
+  document.addEventListener('click', (e) =>
+    log('click', Object.assign({ id: e.target.id, x: e.clientX, y: e.clientY, button: e.button }, mods(e))));
+  document.addEventListener('dblclick', (e) => log('dblclick', { id: e.target.id }));
+  document.addEventListener('contextmenu', (e) => { e.preventDefault(); log('contextmenu', { id: e.target.id }); });
+  document.addEventListener('keydown', (e) => log('keydown', Object.assign({ key: e.key }, mods(e))));
+
+  document.getElementById('signin').addEventListener('click', () => {
+    const user = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value;
+    if (!user || !pass) {
+      document.getElementById('login-error').textContent = 'Username and password are required';
+      return;
+    }
+    document.getElementById('login').hidden = true;
+    document.getElementById('app').hidden = false;
+    document.getElementById('welcome').textContent = 'Hello, ' + user;
+  });
+
+  const addTodo = () => {
+    const input = document.getElementById('new-todo');
+    const text = input.value.trim();
+    if (!text) return;
+    const li = document.createElement('li');
+    li.textContent = text;
+    document.getElementById('todos').appendChild(li);
+    input.value = '';
+  };
+  document.getElementById('add').addEventListener('click', addTodo);
+  document.getElementById('new-todo').addEventListener('keydown', (e) => { if (e.key === 'Enter') addTodo(); });
+
+  const box = document.getElementById('drag');
+  let dragging = null;
+  box.addEventListener('mousedown', (e) => {
+    dragging = { dx: e.clientX - box.offsetLeft, dy: e.clientY - box.offsetTop };
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    box.style.left = (e.clientX - dragging.dx) + 'px';
+    box.style.top = (e.clientY - dragging.dy) + 'px';
+  });
+  document.addEventListener('mouseup', () => {
+    if (dragging) log('drop', { left: box.offsetLeft, top: box.offsetTop });
+    dragging = null;
+  });
+</script>
+</body>
+</html>
