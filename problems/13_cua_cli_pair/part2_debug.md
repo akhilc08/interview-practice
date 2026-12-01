@@ -3,12 +3,16 @@
 **Suggested time: 40 min. No AI. The doc and the README cheat sheet are allowed.**
 
 A teammate shipped `buggy/`, a complete `cua` CLI. Users are unhappy. The
-tests in `tests/` describe the correct behavior (the spec is in `part1_build.md`).
+tests in `tests/` describe the correct behavior, and the lessons explain why.
 
 ```bash
-uv run pytest --impl buggy -x          # stop at the first failure
-uv run pytest --impl buggy tests/test_3_loop.py -x
+uv run pytest --impl buggy -x                                # stop at the first failure
+uv run pytest --impl buggy tests/test_02_running_actions.py  # one area at a time
+uv run python -m harness.watch --impl buggy                  # watch it fail
+uv run python -m harness.watch --impl buggy --dpr 2          # ...on a Retina-sized screen
 ```
+
+If you haven't done the lessons, do at least Lesson 0 first.
 
 There are **12 bugs**, spread across `scaling.py`, `actions.py`, `browser.py`
 and `loop.py`. Make small, targeted fixes and put a one-line `# BUG:` comment
@@ -38,11 +42,13 @@ evidence for it (a failing assertion, a FakeClaude 400, a printout).
 <details>
 <summary>Hints (open one at a time)</summary>
 
-- Bugs 1, 7 and 8 are all in `run_agent`. Compare it line by line with the doc's `sampling_loop`.
-- Bugs 5 and 6 are in `process_tool_calls`. Compare it with the doc's version, field by field.
-- Bugs 2, 3 and 12 are all about three coordinate spaces: CSS px, device px (CSS times DPR), and screenshot px (device times scale).
-- Bug 11: which case are the `KEY_ALIASES` keys in?
-- Bug 10: Playwright has two keyboard methods, and only one of them takes arbitrary text.
+- Bugs 1, 7 and 8 are all in `run_agent` (lessons 1 and 2). Compare it line by line with the doc's `sampling_loop`.
+- Bugs 5 and 6 are in `process_tool_calls` (lessons 2 and 3). Compare it with the doc's version, field by field.
+- Bugs 2, 3 and 12 are all about three coordinate spaces: CSS px, device px (CSS times DPR), and screenshot px (device times scale). See lessons 4, 5 and 7.
+- Bug 4: what do a PNG's first bytes look like? (lesson 4)
+- Bug 9: which way is positive y on a screen? (lesson 7)
+- Bug 11: which case are the `KEY_ALIASES` keys in? (lesson 6)
+- Bug 10: Playwright has two keyboard methods, and only one of them takes arbitrary text. (lesson 6, and `browser.py`)
 </details>
 
 ## Debrief questions (answer out loud)

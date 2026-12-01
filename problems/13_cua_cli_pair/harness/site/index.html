@@ -13,6 +13,9 @@
           background: #4a7; color: #fff; text-align: center; line-height: 60px; user-select: none; }
   #spacer { height: 3000px; }
   li { font-size: 18px; margin: 4px 0; }
+  /* red ring where the last click landed, so you can see misses (pointer-events: none keeps it out of the way) */
+  #click-marker { position: fixed; width: 18px; height: 18px; margin: -11px 0 0 -11px; border: 2px solid #e22;
+                  border-radius: 50%; pointer-events: none; display: none; z-index: 99; }
 </style>
 </head>
 <body>
@@ -34,6 +37,7 @@
 <button id="corner">Corner</button>
 <div id="drag">drag</div>
 <div id="spacer"></div>
+<div id="click-marker"></div>
 <button id="bottom">Bottom</button>
 
 <script>
@@ -43,6 +47,10 @@
 
   document.addEventListener('click', (e) =>
     log('click', Object.assign({ id: e.target.id, x: e.clientX, y: e.clientY, button: e.button }, mods(e))));
+  const marker = document.getElementById('click-marker');
+  document.addEventListener('mousedown', (e) => {
+    marker.style.left = e.clientX + 'px'; marker.style.top = e.clientY + 'px'; marker.style.display = 'block';
+  }, true);
   document.addEventListener('dblclick', (e) => log('dblclick', { id: e.target.id }));
   document.addEventListener('contextmenu', (e) => { e.preventDefault(); log('contextmenu', { id: e.target.id }); });
   document.addEventListener('keydown', (e) => log('keydown', Object.assign({ key: e.key }, mods(e))));

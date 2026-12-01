@@ -1,10 +1,15 @@
-"""Level 4: the cua command line."""
+"""Lesson 9: the system prompt and the cua command line."""
 import json
 
 import pytest
 from PIL import Image
 
 from harness.fake_claude import FakeClaude
+
+
+def test_build_system_prompt_mentions_url_and_size(impl):
+    prompt = impl.model.build_system_prompt("https://example.com", (1024, 768))
+    assert "https://example.com" in prompt and "1024x768" in prompt
 
 
 def test_runs_task_and_prints_summary(impl, site_url, capsys):

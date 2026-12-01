@@ -1,3 +1,4 @@
+import base64
 import importlib
 import io
 import types
@@ -6,7 +7,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from harness.fake_claude import decode_image_block
+from harness.fake_claude import FakeClaude, decode_image_block
 
 SITE = Path(__file__).resolve().parents[1] / "harness" / "site" / "index.html"
 MODULES = ["scaling", "browser", "actions", "model", "loop", "cli"]
@@ -45,6 +46,47 @@ def make_executor(impl, make_browser):
         return impl.actions.ComputerExecutor(browser), browser
     return make
 
+
+# ---------------------------------------------------------------- loop helpers (lessons 1-3)
+
+def tiny_png_block():
+    buf = io.BytesIO()
+    Image.new("RGB", (8, 8), "white").save(buf, format="PNG")
+    return {"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                        "data": base64.b64encode(buf.getvalue()).decode()}}
+
+
+class FakeExecutor:
+    """Stands in for ComputerExecutor so the loop can be tested without a browser.
+
+    Every action returns "OK", except screenshot/zoom (an image) and names in fail_on (raise).
+    """
+
+    def __init__(self, fail_on=()):
+        self.calls = []
+        self.fail_on = set(fail_on)
+
+    def screenshot_block(self):
+        return tiny_png_block()
+
+    def execute(self, name, tool_input):
+        self.calls.append(name)
+        if name in self.fail_on:
+            raise RuntimeError(f"{name} exploded")
+        if name in ("screenshot", "zoom"):
+            return [self.screenshot_block()]
+        return "OK"
+
+
+def run(impl, script, executor=None, **kw):
+    """Run impl.loop.run_agent against a scripted FakeClaude. Returns (result, fake, executor)."""
+    fake = FakeClaude(script)
+    executor = executor or FakeExecutor()
+    result = impl.loop.run_agent(fake, "Sign in as alice", executor, system="sys", **kw)
+    return result, fake, executor
+
+
+# ---------------------------------------------------------------- browser helpers (lessons 4-8)
 
 def decode_png(block) -> Image.Image:
     """Decode an image block, validating it the same way the API does."""
