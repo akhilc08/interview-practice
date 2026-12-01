@@ -17,7 +17,7 @@ Every one of these uses something you already have: `_point`,
 - Turn the direction into `(dx, dy)`. **Positive `dy` means down**, because
   screen y grows downward. Up is `(0, -1)`, down `(0, 1)`, left `(-1, 0)`,
   right `(1, 0)`. Getting the sign wrong makes the page scroll the opposite
-  way, which is Part 2's bug 9.
+  way.
 - Scroll where `coordinate` is, or at `browser.cursor` if it's missing. The
   wheel scrolls whatever is under the mouse.
 - Raise `ValueError` for any other direction.
@@ -48,7 +48,7 @@ CSS px  ──(× dpr)──►  device px  ──(× scale)──►  screensho
 ```
 
 Return `f"X={round(x)}, Y={round(y)}"`. If you return CSS px, the numbers are
-wrong on Retina: about half what Claude expects. That's Part 2's bug 12.
+wrong on Retina: about half what Claude expects.
 
 ## zoom
 

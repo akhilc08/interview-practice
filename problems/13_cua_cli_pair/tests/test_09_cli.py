@@ -42,6 +42,16 @@ def test_system_prompt_mentions_screenshot_size(impl, site_url):
     assert "1024x768" in fake.requests[0]["system"]
 
 
+def test_system_prompt_uses_the_size_claude_actually_sees(impl, site_url):
+    import base64, io
+    fake = FakeClaude(["ok"])
+    impl.cli.main(["--url", site_url, "--dpr", "2", "t"], client=fake)
+    first_image = fake.requests[0]["messages"][0]["content"][1]
+    w, h = Image.open(io.BytesIO(base64.b64decode(first_image["source"]["data"]))).size
+    assert f"{w}x{h}" in fake.requests[0]["system"], \
+        f"screenshots are {w}x{h}, so the system prompt must say {w}x{h} (not the CSS viewport size)"
+
+
 @pytest.mark.parametrize("argv", [
     ["--url", "ftp://example.com", "t"],
     ["--url", "file:///definitely/not/here.html", "t"],

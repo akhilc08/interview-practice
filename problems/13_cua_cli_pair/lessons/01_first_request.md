@@ -129,7 +129,7 @@ also lets the CLI choose the model and effort settings in one place.
 
 You'd drop the thinking block. On Opus 5.5 the next request is rejected for
 editing history. In FakeClaude you get "assistant turn 0 differs from the
-response the API returned". That's Part 2's bug 7.
+response the API returned".
 </details>
 
 Next: [Lesson 2: running actions](02_running_actions.md)

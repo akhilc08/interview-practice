@@ -138,7 +138,7 @@ it doesn't remember making, and the API rejects that.
 <details><summary>2. Claude replies with a text block "I'll click Sign in" and one tool_use. Is the task done?</summary>
 
 No. There's a `tool_use`, so you run it and keep going. Treating any text as
-"done" is a classic bug, and it's one of the bugs in Part 2.
+"done" is a classic bug.
 </details>
 
 <details><summary>3. Claude asked for 3 actions and the 2nd one crashed. How many tool_results do you send?</summary>

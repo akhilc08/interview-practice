@@ -37,6 +37,16 @@ def test_click_with_modifier(make_executor):
     assert click["shift"] is True, "`text` on a click names modifier keys to hold, e.g. 'shift' or 'ctrl+shift'"
 
 
+def test_modifiers_are_released_after_the_click(make_executor):
+    ex, b = make_executor()
+    xy = list(map(round, center(b.page, "#corner")))
+    ex.execute("left_click", {"coordinate": xy, "text": "shift"})
+    ex.execute("left_click", {"coordinate": xy})
+    first, second = events(b.page, "click")
+    assert first["shift"] is True
+    assert second["shift"] is False, "Shift is still held after the shift-click; modifiers must be released"
+
+
 def test_double_and_right_click(make_executor):
     ex, b = make_executor()
     xy = list(map(round, center(b.page, "#corner")))

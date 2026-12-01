@@ -14,8 +14,7 @@
 | `key` | press one key, or one combo | `{"text": "ctrl+a"}`, `{"text": "Return", "repeat": 3}` | `browser.press(keys, repeat)`, which uses Playwright's `keyboard.press` |
 
 Playwright's two methods aren't interchangeable. `keyboard.press("buy milk")`
-crashes with "Unknown key", because no key is called "buy milk". That's Part
-2's bug 10.
+crashes with "Unknown key", because no key is called "buy milk".
 
 ### Key names: Claude and Playwright disagree
 
@@ -32,7 +31,7 @@ Claude uses xdotool names, from Linux. Playwright uses web key names:
 
 `KEY_ALIASES` in `actions.py` already has the table. **Its keys are lowercase**,
 so lower-case each name before looking it up. Otherwise `"Return"` isn't found
-and you get Part 2's bug 11.
+and you get "Unknown key".
 
 A combo is several names joined with `+`. Translate each part, then join with `+` again:
 

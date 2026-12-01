@@ -33,7 +33,7 @@ Open this folder, not the repo root, in your editor so it finds `.venv`.
 | 7 | [Scroll, drag and the rest](lessons/07_more_actions.md) | the remaining actions | `test_07_more_actions.py` | 20 |
 | 8 | [Watch it, break it](lessons/08_end_to_end.md) | nothing: watch it run, then break it on purpose | `test_08_end_to_end.py` | 20 |
 | 9 | [The CLI and the real API](lessons/09_cli.md) | `cli.py`, `model.py` | `test_09_cli.py` | 25 |
-| | [Part 2: debug](part2_debug.md) | fix 12 bugs from user reports | all of them, with `--impl buggy` | 40 |
+| | [Part 2: debug](part2_debug.md) | Round 1: 12 classic bugs (drill). Round 2: 8 bugs the lessons don't cover (mock) | all, with `--impl buggy` / `buggy2` | 25 + 40 |
 
 Lessons 1-3 build the agent loop against a fake Claude and a fake browser, so
 you understand the loop before touching any pixels. Lessons 4-7 build the part
@@ -62,7 +62,8 @@ harness/
   fake_claude.py   a scripted Claude that rejects requests breaking the API's rules
   watch.py         runs your agent in a visible browser and prints every step
   site/index.html  the target site: login, todo list, scroll, drag, click marker
-buggy/             Part 2: a complete version with 12 planted bugs
+buggy/             Part 2, round 1: a complete version with 12 planted bugs
+buggy2/            Part 2, round 2: 8 subtler bugs
 ```
 
 Everything runs offline. FakeClaude stands in for the API and returns 400-style

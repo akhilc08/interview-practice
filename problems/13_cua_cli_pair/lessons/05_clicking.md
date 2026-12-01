@@ -39,7 +39,7 @@ screenshot that's (1209, 755.5).
 | Mistake | Effect at DPR 2, scale 0.945 |
 |---|---|
 | Forget `÷ dpr` | Clicks land at twice the right position: down and to the right, and off the page beyond the middle |
-| `× scale` instead of `÷ scale` | Clicks land about 11% short: up and to the left, worse toward the bottom right (Part 2's bug 3) |
+| `× scale` instead of `÷ scale` | Clicks land about 11% short: up and to the left, worse toward the bottom right |
 | Forget it entirely | Only correct at DPR 1 with no scaling, so it works on your Linux box and fails on a MacBook |
 
 The pattern is worth noticing. If the miss **grows with distance from the

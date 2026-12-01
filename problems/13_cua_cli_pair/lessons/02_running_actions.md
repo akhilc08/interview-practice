@@ -48,7 +48,7 @@ along whatever `execute` returned.
 
 **`toolset_name` is easy to forget.** Without it the API returns a 400, and so
 does FakeClaude: `tool_result for toolu_00_0 must echo toolset_name 'computer'`.
-That's Part 2's bug 5.
+It's one of the most common computer-use bugs.
 
 ### All results go back in one message
 
@@ -72,7 +72,7 @@ return "max_iterations"
 
 `max_iterations` is a cost limit: each call sends every screenshot so far.
 `max_iterations=3` must mean exactly **3** model calls, no more. An
-off-by-one here costs real money, which is Part 2's bug 8.
+off-by-one here costs real money.
 
 `iterations` in the result is the number of model calls made.
 

@@ -20,7 +20,7 @@ The API takes images as JSON:
   and `.decode` turns that into the `str` JSON needs.
 - **`media_type` must match the bytes.** The API looks at the first bytes of
   the file. A PNG always starts with `\x89PNG`. Labelling PNG bytes as
-  `image/jpeg` is a 400, which is Part 2's bug 4.
+  `image/jpeg` is a 400.
 
 ### The API rejects screenshots that are too big
 
@@ -129,7 +129,7 @@ direction. The docs advise against screens above 1920x1080 for this reason.
 <details><summary>What does a Retina user see if you forget to resize?</summary>
 
 A 2560x1600 image at 5336 tokens, and the very first request is rejected.
-That's Part 2's bug 2.
+
 </details>
 
 Next: [Lesson 5: clicking](05_clicking.md)

@@ -32,7 +32,7 @@ the first failure.
 ### But still answer every tool_use
 
 Stopping early doesn't let you skip results. Every `tool_use` id needs a
-`tool_result`, or the next request is a 400. That's Part 2's bug 6. So:
+`tool_result`, or the next request is a 400. So:
 
 | Block | Result |
 |---|---|
